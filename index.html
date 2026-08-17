@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seven Lab — BIM Engineering &amp; Digital Construction</title>
+<meta name="description" content="Seven Lab accompagne les acteurs de la construction dans la production, la coordination et l'optimisation des maquettes numériques BIM — du bâtiment à l'infrastructure. Revit, Sofistik, Navisworks, Dynamo, ISO 19650.">
+<meta property="og:title" content="Seven Lab — BIM Engineering &amp; Digital Construction">
+<meta property="og:description" content="Transforming construction projects through BIM excellence.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b0b0c;
+  --ink-soft:#131315;
+  --paper:#f6f5f2;
+  --card:#ffffff;
+  --teal:#19bfa4;
+  --mute-d:#8b918f;
+  --mute-l:#6e7370;
+  --line-d:rgba(255,255,255,.06);
+  --line-l:rgba(11,11,12,.055);
+  --border-l:#e5e3dc;
+  --grid:56px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Archivo',sans-serif;background:var(--ink);color:var(--paper);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--teal);color:var(--ink)}
+
+/* ---------- primitives ---------- */
+.mono{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;font-weight:500}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+.dark{background:var(--ink);color:var(--paper);
+  background-image:
+    repeating-linear-gradient(to right, var(--line-d) 0 1px, transparent 1px var(--grid)),
+    repeating-linear-gradient(to bottom, var(--line-d) 0 1px, transparent 1px var(--grid));}
+.light{background:var(--paper);color:var(--ink);
+  background-image:
+    repeating-linear-gradient(to right, var(--line-l) 0 1px, transparent 1px var(--grid)),
+    repeating-linear-gradient(to bottom, var(--line-l) 0 1px, transparent 1px var(--grid));}
+section{padding:110px 0 90px;position:relative}
+
+/* section header row */
+.shead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:56px;border-top:1px solid currentColor;padding-top:18px}
+.dark .shead{border-color:rgba(255,255,255,.14)}
+.light .shead{border-color:rgba(11,11,12,.16)}
+.eyebrow{display:flex;align-items:center;gap:14px;color:var(--teal)}
+.eyebrow::before{content:"";width:28px;height:2px;background:var(--teal)}
+.stag{color:currentColor;opacity:.38}
+h2{font-weight:800;letter-spacing:-.03em;line-height:1.02;font-size:clamp(38px,5.4vw,58px);margin-bottom:18px}
+.lede{max-width:600px;font-size:18px;opacity:.72;margin-bottom:8px}
+
+/* section footer strip */
+.sfoot{display:flex;justify-content:space-between;margin-top:80px;padding-top:16px;border-top:1px solid rgba(127,127,127,.18)}
+.sfoot .mono{opacity:.4}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .cube path,.cube line{stroke-dashoffset:0!important;animation:none!important}
+}
+
+/* ---------- nav ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(11,11,12,.86);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.nav-in{max-width:1120px;margin:0 auto;padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:24px;height:auto}
+.brand .mono{letter-spacing:.34em;font-size:12px}
+.nav-links{display:flex;gap:34px}
+.nav-links a{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.65;transition:opacity .2s,color .2s}
+.nav-links a:hover,.nav-links a:focus-visible{opacity:1;color:var(--teal)}
+a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+@media(max-width:820px){.nav-links{display:none}}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:140px 0 0}
+.hero h1{font-weight:900;letter-spacing:-.035em;line-height:.92;font-size:clamp(72px,15vw,190px);text-transform:uppercase}
+.hero .sub{font-weight:600;font-size:clamp(20px,2.6vw,30px);letter-spacing:-.01em;margin:26px 0 14px}
+.hero .rule{width:76px;height:3px;background:var(--teal);margin:6px 0 26px}
+.hero .tagline{font-size:19px;opacity:.75;max-width:520px}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:end}
+.cube-wrap{justify-self:end;align-self:end;width:min(420px,80vw);opacity:.9}
+.hero-strip{margin-top:70px;padding:20px 0 26px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.hero-strip .mono{opacity:.55}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}.cube-wrap{justify-self:start;margin-top:30px}}
+
+.cube line,.cube path{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 2.2s ease forwards}
+.cube .t2{animation-delay:.5s}.cube .t3{animation-delay:1s}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ---------- à propos ---------- */
+.about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:start}
+.about-txt p{margin-bottom:20px}
+.about-txt .big{font-size:21px;font-weight:600;line-height:1.5}
+.about-txt .rest{opacity:.75}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:44px;border-top:1px solid var(--border-l)}
+.stat{padding:22px 18px 6px;border-left:1px solid var(--border-l)}
+.stat:first-child{border-left:none;padding-left:0}
+.stat b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-bottom:8px}
+.stat .mono{opacity:.5;letter-spacing:.18em;line-height:1.7;display:block}
+@media(max-width:900px){.about-grid{grid-template-columns:1fr}}
+
+/* corner-bracket frame */
+.frame{position:relative;padding:14px;background:transparent}
+.frame img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/4.6}
+.frame::before,.frame::after,.frame i::before,.frame i::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--teal)}
+.frame::before{top:0;left:0;border-right:none;border-bottom:none}
+.frame::after{top:0;right:0;border-left:none;border-bottom:none}
+.frame i::before{bottom:0;left:0;border-right:none;border-top:none}
+.frame i::after{bottom:0;right:0;border-left:none;border-top:none}
+.figcap{display:flex;justify-content:space-between;margin-top:12px}
+.figcap .mono{opacity:.45}
+.figcap .mono b{color:var(--teal);opacity:1}
+
+/* ---------- expertises ---------- */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.card{background:var(--card);border:1px solid var(--border-l);padding:34px 34px 30px;transition:border-color .25s}
+.card:hover{border-color:var(--teal)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
+.card-top .mono{color:var(--teal)}
+.card-top svg{width:30px;height:30px;stroke:var(--teal)}
+.card h3{font-size:24px;font-weight:800;letter-spacing:-.02em;padding-bottom:16px;border-bottom:1px solid var(--border-l);margin-bottom:18px}
+.card ul{list-style:none}
+.card li{position:relative;padding-left:30px;margin-bottom:11px;font-size:16px;opacity:.85}
+.card li::before{content:"";position:absolute;left:0;top:.72em;width:14px;height:2px;background:var(--teal)}
+@media(max-width:760px){.cards{grid-template-columns:1fr}}
+
+/* ---------- méthodologie ---------- */
+.steps{position:relative;padding-left:70px}
+.steps::before{content:"";position:absolute;left:24px;top:14px;bottom:26px;width:1px;background:rgba(255,255,255,.16)}
+.step{position:relative;margin-bottom:46px}
+.step:last-child{margin-bottom:0}
+.stepnum{position:absolute;left:-70px;top:0;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--teal);display:flex;align-items:center;justify-content:center;background:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--teal)}
+.step:last-child .stepnum{background:var(--teal);color:var(--ink);font-weight:500}
+.step-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px}
+.step h3{font-size:22px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
+.step-head .mono{color:var(--teal);opacity:.85;white-space:nowrap}
+.step p{opacity:.68;max-width:640px}
+
+/* ---------- outils ---------- */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.tool{background:var(--card);border:1px solid var(--border-l);padding:28px;transition:border-color .25s}
+.tool:hover{border-color:var(--teal)}
+.tool .icon{width:56px;height:56px;border:1px solid var(--border-l);display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.tool .icon svg{width:26px;height:26px;stroke:var(--teal)}
+.tool h3{font-size:19px;font-weight:800;letter-spacing:-.015em;margin-bottom:8px}
+.tool p{font-size:15px;opacity:.65;line-height:1.5}
+.interop{margin-top:34px;display:flex;align-items:center;gap:14px;opacity:.45}
+.interop::before{content:"";width:28px;height:1px;background:currentColor}
+@media(max-width:860px){.tools{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.tools{grid-template-columns:1fr}}
+
+/* ---------- engagements ---------- */
+.commits{border-top:1px solid rgba(255,255,255,.12)}
+.commit{display:grid;grid-template-columns:52px 1fr 60px;gap:20px;padding:28px 0;border-bottom:1px solid rgba(255,255,255,.12);align-items:start}
+.commit .check svg{width:26px;height:26px;stroke:var(--teal)}
+.commit h3{font-size:21px;font-weight:800;letter-spacing:-.015em;margin-bottom:5px}
+.commit p{opacity:.62;font-size:16px}
+.commit .num{font-family:'IBM Plex Mono',monospace;font-size:12px;opacity:.35;text-align:right;padding-top:6px}
+
+/* ---------- projets ---------- */
+.projects{display:grid;grid-template-columns:1fr 1fr;gap:44px 26px}
+.proj .pframe{position:relative;padding:12px;border:1px dashed transparent}
+.proj .pframe img{width:100%;aspect-ratio:16/10.5;object-fit:cover;filter:saturate(.92)}
+.proj .pframe::before,.proj .pframe::after,.proj .pframe i::before,.proj .pframe i::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--teal)}
+.proj .pframe::before{top:0;left:0;border-right:none;border-bottom:none}
+.proj .pframe::after{top:0;right:0;border-left:none;border-bottom:none}
+.proj .pframe i::before{bottom:0;left:0;border-right:none;border-top:none}
+.proj .pframe i::after{bottom:0;right:0;border-left:none;border-top:none}
+.proj h3{font-size:20px;font-weight:800;letter-spacing:-.015em;margin:16px 0 6px}
+.proj .mono{opacity:.5;letter-spacing:.16em;line-height:1.8;display:block}
+@media(max-width:760px){.projects{grid-template-columns:1fr}}
+
+/* ---------- pourquoi + contact ---------- */
+.why{display:grid;grid-template-columns:1fr 1fr;gap:14px 60px;margin-bottom:90px}
+.why .item{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:18px 0}
+.why .item .mono{color:var(--teal);padding-top:5px}
+.why h3{font-size:19px;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}
+.why p{opacity:.6;font-size:15px}
+@media(max-width:760px){.why{grid-template-columns:1fr}}
+.cta{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:start;padding-top:56px;border-top:1px solid rgba(255,255,255,.14)}
+.cta .brand{margin-bottom:22px}
+.cta h2{font-size:clamp(30px,4vw,42px)}
+.contact-lines{text-align:right;display:flex;flex-direction:column;gap:12px}
+.contact-lines a,.contact-lines span{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.12em}
+.contact-lines a{color:var(--teal)}
+.contact-lines a:hover{text-decoration:underline}
+.contact-lines span{opacity:.5}
+@media(max-width:760px){.cta{grid-template-columns:1fr}.contact-lines{text-align:left}}
+footer{padding:26px 0;border-top:1px solid rgba(255,255,255,.1)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer .mono{opacity:.4}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="Seven Lab — retour en haut">
+      <img src="images/logo-7.png" alt="" width="24" height="29" style="display:block" aria-hidden="true">
+      <span class="mono">Seven Lab</span>
+    </a>
+    <div class="nav-links">
+      <a href="#apropos">À propos</a>
+      <a href="#expertises">Expertises</a>
+      <a href="#methode">Méthode</a>
+      <a href="#projets">Projets</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero dark" id="top">
+  <div class="wrap">
+    <div class="eyebrow mono" style="margin-bottom:34px">BIM &nbsp;·&nbsp; Digital Construction</div>
+    <div class="hero-grid">
+      <div>
+        <h1>Seven<br>Lab</h1>
+        <p class="sub">BIM Engineering &amp; Digital Construction</p>
+        <div class="rule"></div>
+        <p class="tagline">Transforming construction projects through BIM excellence.</p>
+      </div>
+      <div class="cube-wrap" aria-hidden="true">
+        <svg class="cube" viewBox="0 0 340 300" fill="none" stroke-width="1">
+          <!-- lattice base -->
+          <g stroke="rgba(246,245,242,.28)">
+            <path class="t1" d="M170 30 L280 90 L280 210 L170 270 L60 210 L60 90 Z"/>
+            <path class="t1" d="M170 30 L170 150 M60 90 L170 150 L280 90"/>
+            <path class="t2" d="M170 150 L170 270 M60 150 L170 210 L280 150 M60 150 L115 120 M280 150 L225 120"/>
+            <path class="t2" d="M115 60 L225 120 M225 60 L115 120 M115 60 L115 180 M225 60 L225 180"/>
+            <path class="t3" d="M115 180 L170 210 M225 180 L170 210 M115 240 L60 210 M225 240 L280 210 M115 240 L170 270 M225 240 L170 270"/>
+          </g>
+          <!-- teal edges -->
+          <g stroke="#19bfa4" stroke-width="1.6">
+            <path class="t2" d="M170 30 L280 90 L280 150"/>
+            <path class="t3" d="M60 150 L170 210"/>
+          </g>
+          <circle cx="170" cy="150" r="10" stroke="#19bfa4" stroke-width="1.4"/>
+          <circle cx="170" cy="150" r="2.6" fill="#19bfa4"/>
+          <!-- nodes -->
+          <g fill="#f6f5f2" opacity=".8">
+            <circle cx="170" cy="30" r="2.4"/><circle cx="280" cy="90" r="2.4"/><circle cx="60" cy="90" r="2.4"/>
+            <circle cx="280" cy="210" r="2.4"/><circle cx="60" cy="210" r="2.4"/><circle cx="170" cy="270" r="2.4"/>
+            <circle cx="115" cy="60" r="2"/><circle cx="225" cy="60" r="2"/><circle cx="280" cy="150" r="2"/>
+            <circle cx="60" cy="150" r="2"/><circle cx="115" cy="240" r="2"/><circle cx="225" cy="240" r="2"/>
+            <circle cx="170" cy="210" r="2"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="hero-strip">
+      <span class="mono">Revit &nbsp;/&nbsp; Sofistik &nbsp;/&nbsp; Navisworks &nbsp;/&nbsp; Dynamo &nbsp;/&nbsp; ISO 19650</span>
+      <span class="mono">www.seven-lab.co</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 01 / À PROPOS ============ -->
+<section class="light" id="apropos">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="eyebrow mono">01 / À propos</span>
+      <span class="stag mono">Seven Lab</span>
+    </div>
+    <div class="about-grid">
+      <div class="about-txt rv">
+        <h2>Un partenaire BIM pour la construction de demain</h2>
+        <p class="big">Seven Lab accompagne les acteurs de la construction dans la transformation digitale de leurs projets grâce aux technologies BIM.</p>
+        <p class="rest">Nos équipes interviennent dans la production, la coordination et l'optimisation des maquettes numériques afin de garantir des livrables fiables, précis et adaptés aux exigences de chaque projet — du bâtiment à l'infrastructure.</p>
+        <div class="stats">
+          <div class="stat"><b>04</b><span class="mono">Domaines<br>d'expertise BIM</span></div>
+          <div class="stat"><b>LOD<br>100–500</b><span class="mono">Niveaux<br>de détail</span></div>
+          <div class="stat"><b>ISO<br>19650</b><span class="mono">Référentiel<br>de gestion</span></div>
+        </div>
+      </div>
+      <div class="rv">
+        <div class="frame"><i></i><img src="images/gpe.jpg" alt="Maquette numérique BIM — infrastructure Grand Paris Express" loading="lazy"></div>
+        <div class="figcap">
+          <span class="mono">Fig. 01 — Maquette numérique</span>
+          <span class="mono"><b>BIM</b></span>
+        </div>
+      </div>
+    </div>
+    <div class="sfoot"><span class="mono">Seven Lab — BIM Engineering</span><span class="mono">01 / 07</span></div>
+  </div>
+</section>
+
+<!-- ============ 02 / EXPERTISES ============ -->
+<section class="light" id="expertises" style="padding-top:40px">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="eyebrow mono">02 / Expertises</span>
+      <span class="stag mono">Capabilities</span>
+    </div>
+    <div class="rv">
+      <h2>Nos expertises BIM</h2>
+      <p class="lede">De la modélisation à l'automatisation, nous couvrons l'ensemble de la chaîne de production de la maquette numérique.</p>
+    </div>
+    <div class="cards" style="margin-top:48px">
+      <div class="card rv">
+        <div class="card-top"><span class="mono">01</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5z"/><path d="M12 12 21 7M12 12v10M12 12 3 7"/></svg>
+        </div>
+        <h3>BIM Modelling</h3>
+        <ul>
+          <li>Modélisation Revit Architecture</li>
+          <li>Modélisation Revit Structure</li>
+          <li>Modélisation MEP</li>
+          <li>Création de familles paramétriques</li>
+        </ul>
+      </div>
+      <div class="card rv">
+        <div class="card-top"><span class="mono">02</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="M4 3v18M9 3v18M14 3v18M19 3v18M2 8h20M2 16h20"/></svg>
+        </div>
+        <h3>BIM Reinforcement</h3>
+        <ul>
+          <li>Modélisation ferraillage béton armé — Revit + Sofistik</li>
+          <li>Plans d'exécution</li>
+          <li>Nomenclatures d'armatures</li>
+          <li>Coordination avec ingénieurs structure</li>
+        </ul>
+      </div>
+      <div class="card rv">
+        <div class="card-top"><span class="mono">03</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><rect x="3" y="3" width="13" height="13"/><rect x="8" y="8" width="13" height="13"/><circle cx="12" cy="12" r="1.6" fill="#19bfa4" stroke="none"/></svg>
+        </div>
+        <h3>BIM Coordination</h3>
+        <ul>
+          <li>Clash detection</li>
+          <li>Coordination multidisciplinaire</li>
+          <li>Contrôle qualité des maquettes</li>
+          <li>Préparation des livrables BIM</li>
+        </ul>
+      </div>
+      <div class="card rv">
+        <div class="card-top"><span class="mono">04</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.2 11 16.7 6.8M7.2 13l9.5 4.2"/></svg>
+        </div>
+        <h3>BIM Automation</h3>
+        <ul>
+          <li>Dynamo</li>
+          <li>Scripts d'automatisation — Python &amp; Revit API</li>
+          <li>Optimisation des workflows Revit</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sfoot"><span class="mono">Seven Lab — BIM Engineering</span><span class="mono">02 / 07</span></div>
+  </div>
+</section>
+
+<!-- ============ 03 / MÉTHODOLOGIE ============ -->
+<section class="dark" id="methode">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="eyebrow mono">03 / Méthodologie</span>
+      <span class="stag mono">Workflow</span>
+    </div>
+    <div class="rv">
+      <h2>Une méthodologie BIM structurée</h2>
+      <p class="lede">Un processus rigoureux, du document projet à la livraison des maquettes coordonnées et de leurs livrables associés.</p>
+    </div>
+    <div class="steps" style="margin-top:56px">
+      <div class="step rv">
+        <span class="stepnum">01</span>
+        <div class="step-head"><h3>Analyse des documents projet</h3><span class="mono">Input</span></div>
+        <p>Étude des plans, du CCTP et des exigences BIM afin de cadrer les besoins du projet.</p>
+      </div>
+      <div class="step rv">
+        <span class="stepnum">02</span>
+        <div class="step-head"><h3>Création de la maquette BIM</h3><span class="mono">Model</span></div>
+        <p>Modélisation Revit multidisciplinaire conforme à la charte BIM et au niveau de détail attendu.</p>
+      </div>
+      <div class="step rv">
+        <span class="stepnum">03</span>
+        <div class="step-head"><h3>Contrôle qualité</h3><span class="mono">QA / QC</span></div>
+        <p>Vérification géométrique, respect des standards et fiabilité des données de la maquette.</p>
+      </div>
+      <div class="step rv">
+        <span class="stepnum">04</span>
+        <div class="step-head"><h3>Coordination technique</h3><span class="mono">Clash</span></div>
+        <p>Détection des clashs et synthèse inter-disciplines pour une maquette cohérente et constructible.</p>
+      </div>
+      <div class="step rv">
+        <span class="stepnum">05</span>
+        <div class="step-head"><h3>Livraison des modèles &amp; documents</h3><span class="mono">Output</span></div>
+        <p>Maquettes natives, exports IFC, plans, nomenclatures et documents associés remis au client.</p>
+      </div>
+    </div>
+    <div class="sfoot"><span class="mono">Seven Lab — BIM Engineering</span><span class="mono">03 / 07</span></div>
+  </div>
+</section>
+
+<!-- ============ 04 / ÉCOSYSTÈME ============ -->
+<section class="light" id="outils">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="eyebrow mono">04 / Écosystème</span>
+      <span class="stag mono">Toolset</span>
+    </div>
+    <div class="rv">
+      <h2>Nos outils</h2>
+      <p class="lede">Une suite d'outils Autodesk et complémentaires, maîtrisée de bout en bout au service de la maquette numérique.</p>
+    </div>
+    <div class="tools" style="margin-top:48px">
+      <div class="tool rv">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5z"/><path d="M12 12 21 7M12 12v10M12 12 3 7"/></svg></div>
+        <h3>Autodesk Revit</h3><p>Modélisation BIM architecture, structure &amp; MEP.</p>
+      </div>
+      <div class="tool rv">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="M4 3v18M9 3v18M14 3v18M19 3v18M2 8h20M2 16h20"/></svg></div>
+        <h3>Sofistik</h3><p>Ferraillage 3D &amp; détail d'armatures sur Revit.</p>
+      </div>
+      <div class="tool rv">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><rect x="3" y="3" width="13" height="13"/><rect x="8" y="8" width="13" height="13"/><circle cx="12" cy="12" r="1.6" fill="#19bfa4" stroke="none"/></svg></div>
+        <h3>Navisworks</h3><p>Revue de maquette &amp; détection de clashs.</p>
+      </div>
+      <div class="tool rv">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.2 11 16.7 6.8M7.2 13l9.5 4.2"/></svg></div>
+        <h3>Dynamo</h3><p>Automatisation &amp; scripts visuels.</p>
+      </div>
+      <div class="tool rv">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="M6 17a4.5 4.5 0 1 1 .9-8.9 5.5 5.5 0 0 1 10.6 1.4A3.8 3.8 0 0 1 17 17H6z"/><path d="m9.5 13 2 2 3.5-3.5"/></svg></div>
+        <h3>Construction Cloud</h3><p>Environnement commun de données (CDE) &amp; coordination cloud.</p>
+      </div>
+      <div class="tool rv">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.4"><path d="M12 3v12M12 15l-4 6M12 15l4 6M7 8h10"/></svg></div>
+        <h3>DiRoots</h3><p>Productivité &amp; extraction de données Revit.</p>
+      </div>
+    </div>
+    <div class="interop rv"><span class="mono">Interopérabilité IFC · OpenBIM</span></div>
+    <div class="sfoot"><span class="mono">Seven Lab — BIM Engineering</span><span class="mono">04 / 07</span></div>
+  </div>
+</section>
+
+<!-- ============ 05 / ENGAGEMENTS ============ -->
+<section class="dark" id="engagements">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="eyebrow mono">05 / Engagements</span>
+      <span class="stag mono">Commitments</span>
+    </div>
+    <div class="rv">
+      <h2>Nos engagements</h2>
+      <p class="lede">Cinq principes qui guident chacune de nos missions et garantissent la valeur de nos livrables.</p>
+    </div>
+    <div class="commits" style="margin-top:48px">
+      <div class="commit rv">
+        <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></span>
+        <div><h3>Qualité des livrables</h3><p>Des maquettes fiables, contrôlées et conformes aux standards BIM.</p></div>
+        <span class="num">01</span>
+      </div>
+      <div class="commit rv">
+        <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></span>
+        <div><h3>Respect des délais</h3><p>Une production planifiée et tenue, jalonnée phase par phase.</p></div>
+        <span class="num">02</span>
+      </div>
+      <div class="commit rv">
+        <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></span>
+        <div><h3>Expertise technique</h3><p>Des modeleurs et coordinateurs BIM spécialisés par discipline.</p></div>
+        <span class="num">03</span>
+      </div>
+      <div class="commit rv">
+        <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></span>
+        <div><h3>Communication projet efficace</h3><p>Un interlocuteur dédié et un reporting régulier tout au long de la mission.</p></div>
+        <span class="num">04</span>
+      </div>
+      <div class="commit rv">
+        <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></span>
+        <div><h3>Amélioration continue</h3><p>Capitalisation, gabarits et automatisation au service de la qualité.</p></div>
+        <span class="num">05</span>
+      </div>
+    </div>
+    <div class="sfoot"><span class="mono">Seven Lab — BIM Engineering</span><span class="mono">05 / 07</span></div>
+  </div>
+</section>
+
+<!-- ============ 06 / RÉALISATIONS ============ -->
+<section class="light" id="projets">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="eyebrow mono">06 / Réalisations</span>
+      <span class="stag mono">Selected Work</span>
+    </div>
+    <div class="rv">
+      <h2>Nos projets</h2>
+      <p class="lede">Une sélection de réalisations en bâtiment et en infrastructure, en France, en Europe et au Moyen-Orient.</p>
+    </div>
+    <div class="projects" style="margin-top:48px">
+      <div class="proj rv">
+        <div class="pframe"><i></i><img src="images/gpe.jpg" alt="Villejuif Louis Aragon — interconnexion RATP / Grand Paris Express" loading="lazy"></div>
+        <h3>Villejuif Louis Aragon — RATP / Grand Paris Express</h3>
+        <span class="mono">Coffrage · Ferraillage / Revit / Phase EXE</span>
+      </div>
+      <div class="proj rv">
+        <div class="pframe"><i></i><img src="images/mipp.jpg" alt="MIPP Umm Yifeenah — bâtiment de service, Abou Dabi" loading="lazy"></div>
+        <h3>MIPP — Umm Yifeenah, Abou Dabi</h3>
+        <span class="mono">Architecture · Structure · Tunnel / Revit / Coordination</span>
+      </div>
+      <div class="proj rv">
+        <div class="pframe"><i></i><img src="images/hafeet.jpg" alt="Hafeet Rail — liaison ferroviaire EAU–Oman" loading="lazy"></div>
+        <h3>Hafeet Rail — Liaison ferroviaire EAU–Oman</h3>
+        <span class="mono">Tête de tunnel / Coffrage · Ferraillage / Phase EAD</span>
+      </div>
+      <div class="proj rv">
+        <div class="pframe"><i></i><img src="images/ratp.jpg" alt="Centre bus d'Asnières-sur-Seine — RATP" loading="lazy"></div>
+        <h3>Centre bus d'Asnières-sur-Seine</h3>
+        <span class="mono">Coffrage · Ferraillage / Coordination MEP / Site exploité</span>
+      </div>
+      <div class="proj rv">
+        <div class="pframe"><i></i><img src="images/urbania.jpg" alt="Variante Urbania — entrée de tunnel, Italie" loading="lazy"></div>
+        <h3>Variante Urbania — Entrée de tunnel, Italie</h3>
+        <span class="mono">Ouvrages géotechniques / Coffrage · Ferraillage / EXE</span>
+      </div>
+      <div class="proj rv">
+        <div class="pframe"><i></i><img src="images/elinpelin.jpg" alt="Viaduc d'Elin-Pelin, Bulgarie — béton précontraint" loading="lazy"></div>
+        <h3>Viaduc d'Elin-Pelin, Bulgarie</h3>
+        <span class="mono">Béton précontraint / Revit · Python / Clash detection</span>
+      </div>
+      <div class="proj rv">
+        <div class="pframe"><i></i><img src="images/artmony.jpg" alt="ART'MONY — programme résidentiel, Thiais" loading="lazy"></div>
+        <h3>ART'MONY — Résidentiel, Thiais (94)</h3>
+        <span class="mono">Coffrage · Ferraillage / Carnets de détails / EXE</span>
+      </div>
+      <div class="proj rv">
+        <div class="pframe"><i></i><img src="images/partenord.jpg" alt="Siège de Partenord Habitat — complexe mixte 10 étages" loading="lazy"></div>
+        <h3>Siège de Partenord Habitat</h3>
+        <span class="mono">BEP / Déploiement BIM / Coordination Archi · Structure</span>
+      </div>
+      <div class="proj rv">
+        <div class="pframe"><i></i><img src="images/aiguelongue.jpg" alt="Aiguelongue — bâtiment résidentiel R+22" loading="lazy"></div>
+        <h3>Aiguelongue — Résidentiel R+22</h3>
+        <span class="mono">Maquette structure / Plans DCE · EXE / Modèle analytique</span>
+      </div>
+    </div>
+    <div class="sfoot"><span class="mono">Seven Lab — BIM Engineering</span><span class="mono">06 / 07</span></div>
+  </div>
+</section>
+
+<!-- ============ 07 / POURQUOI + CONTACT ============ -->
+<section class="dark" id="contact">
+  <div class="wrap">
+    <div class="shead rv">
+      <span class="eyebrow mono">07 / Pourquoi Seven Lab</span>
+      <span class="stag mono">Why us</span>
+    </div>
+    <h2 class="rv">Pourquoi Seven Lab ?</h2>
+    <div class="why" style="margin-top:40px">
+      <div class="item rv"><span class="mono">01</span><div><h3>Équipe spécialisée BIM</h3><p>Des profils dédiés à la modélisation et à la coordination.</p></div></div>
+      <div class="item rv"><span class="mono">02</span><div><h3>Production maîtrisée</h3><p>Des workflows Revit standardisés et automatisés.</p></div></div>
+      <div class="item rv"><span class="mono">03</span><div><h3>Expertise Revit + Sofistik</h3><p>Modélisation et ferraillage béton armé de haut niveau — un savoir-faire rare en Europe.</p></div></div>
+      <div class="item rv"><span class="mono">04</span><div><h3>Projets internationaux</h3><p>Standards BIM multi-pays et livrables en plusieurs langues.</p></div></div>
+      <div class="item rv"><span class="mono">05</span><div><h3>Solutions adaptées aux besoins clients</h3><p>Un accompagnement sur-mesure, de l'audit initial à la livraison finale.</p></div></div>
+    </div>
+    <div class="cta rv">
+      <div>
+        <div class="brand">
+          <img src="images/logo-7.png" alt="" width="24" height="29" style="display:block" aria-hidden="true">
+          <span class="mono">Seven Lab</span>
+        </div>
+        <h2>Construisons ensemble votre maquette numérique.</h2>
+      </div>
+      <div class="contact-lines">
+        <a href="mailto:contact@seven-lab.co">contact@seven-lab.co</a>
+        <span>+33 6 05 53 20 34</span>
+        <a href="https://www.seven-lab.co">www.seven-lab.co</a>
+        <span>Paris — France</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="dark">
+  <div class="wrap">
+    <span class="mono">© 2026 Seven Lab — Tous droits réservés</span>
+    <span class="mono">BIM Engineering &amp; Digital Construction</span>
+  </div>
+</footer>
+
+<script>
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: .12 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
